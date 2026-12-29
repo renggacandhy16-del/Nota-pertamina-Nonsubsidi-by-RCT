@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="id"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nota Internal BBM — Layout Thermal 58mm</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#e9edf0;font-family:Arial,sans-serif;color:#1d2931}
+main{max-width:900px;margin:18px auto;padding:12px;display:grid;grid-template-columns:320px 1fr;gap:14px}
+.panel{background:#fff;border-radius:10px;padding:15px;box-shadow:0 2px 10px #0001}
+h2{font-size:17px;margin:0 0 8px}small,.hint{font-size:12px;color:#66737c;line-height:1.4}
+label{display:block;font-size:12px;font-weight:bold;margin:10px 0 4px}
+input,select{width:100%;padding:9px;border:1px solid #c9d1d8;border-radius:6px;font:inherit}
+button{padding:10px 12px;border:0;border-radius:7px;background:#174f75;color:white;font-weight:bold;margin:8px 5px 0 0}
+button.alt{background:#52616b}
+.preview{background:#dfe4e8;padding:15px;display:flex;justify-content:center}
+.receipt{width:58mm;max-width:100%;background:white;color:#111;padding:3mm;font:10pt/1.13 "Courier New",monospace;overflow-wrap:anywhere}
+.c{text-align:center}.b{font-weight:bold}.dash{border-top:1px dashed #222;margin:7px 0}
+.ln{display:flex;justify-content:space-between;gap:4px}.ln span:last-child{text-align:right}
+.mark{font-size:8pt;font-weight:bold;text-align:center;border:1px solid #111;padding:3px;margin:5px 0}
+@media(max-width:720px){main{grid-template-columns:1fr}}
+@media print{body{background:white}main{display:block;margin:0;padding:0}.panel.form{display:none}.panel{box-shadow:none;padding:0}.preview{padding:0;background:white}.receipt{width:58mm;padding:2mm;font-size:9.5pt}@page{size:58mm auto;margin:0}}
+</style></head><body><main>
+<section class="panel form"><h2>Nota BBM Internal</h2>
+<p class="hint">Layout nota penjualan BBM nonsubsidi. Ditandai INTERNAL/SIMULASI dan bukan struk resmi atau bukti pembayaran Pertamina.</p>
+<label>Nama lokasi</label><input id="station" value="SPBU DS. NGABENREJO">
+<label>Alamat</label><input id="address" value="DS. NGABENREJO KEC. GROBOGAN">
+<label>Nomor lokasi</label><input id="stationNo" value="4458115">
+<label>Shift</label><select id="shift"><option>1</option><option selected>2</option><option>3</option></select>
+<label>Nomor transaksi internal</label><input id="trans" value="INT-000001">
+<label>Tanggal & waktu</label><input id="dt" type="datetime-local">
+<label>Pulau / Pompa</label><input id="pump" type="number" value="4">
+<label>Operator</label><input id="operator" value="OPERATOR">
+<label>Jenis BBM</label><select id="fuel"><option>PERTALITE</option><option>PERTAMAX</option><option>PERTAMAX TURBO</option><option>DEXLITE</option><option>PERTAMINA DEX</option></select>
+<label>Volume (liter)</label><input id="liters" type="number" step=".01" value="19.80">
+<label>Harga non-subsidi (Rp/L)</label><input id="non" type="number" value="15929">
+<label>Subsidi pemerintah (Rp/L) — nilai estimasi</label><input id="subsidy" type="number" value="5929">
+<label>Harga jual konsumen (Rp/L)</label><input id="sell" type="number" value="10000">
+<label>No. Plat kendaraan (bisa diedit)</label><input id="plate" value="K1295UU" maxlength="12" placeholder="Contoh K1295UU">
+<label>Metode bayar</label><select id="payment"><option>CASH</option><option>NON-TUNAI</option><option>INTERNAL</option></select>
+<button onclick="update()">Perbarui</button><button onclick="window.print()">Cetak / Simpan PDF</button><button class="alt" onclick="save()">Simpan data lokal</button><button class="alt" onclick="load()">Muat data</button>
+<p class="hint">Cetak dari Chrome/Android melalui dialog print. Bluetooth langsung bergantung pada dukungan printer/bridge Android.</p></section>
+<section class="panel"><h2>Preview nota 58 mm</h2><div class="preview"><div class="receipt" id="r">
+<div class="c b">◆ PERTAMINA</div><div class="c">BBM NONSUBSIDI</div><div class="c b" id="noOut"></div><div class="mark">NOTA INTERNAL / SIMULASI<br>BUKAN STRUK RESMI</div>
+<div class="c" id="stationOut"></div><div class="c" id="addressOut"></div>
+<div class="ln"><span>Shift: <span id="shiftOut"></span></span><span>No. Trans: <span id="transOut"></span></span></div>
+<div class="c" id="dateOut"></div><div class="dash"></div>
+<div class="ln"><span>Pulau/Pompa</span><span id="pumpOut"></span></div><div class="ln"><span>Operator</span><span id="operatorOut"></span></div><div class="ln"><span>Jenis BBM</span><span id="fuelOut"></span></div><div class="ln"><span>Volume</span><span id="litersOut"></span></div>
+<div class="dash"></div><div class="b">Informasi Harga BBM (Rp/Liter)</div><div class="ln"><span>Harga Non Subsidi</span><span id="nonOut"></span></div><div class="ln"><span>Harga Jual</span><span id="sellOut"></span></div>
+<div class="dash"></div><div class="b">Total Penjualan (Rp)</div><div class="ln"><span>Tanpa Subsidi</span><span id="grossOut"></span></div><div class="ln"><span>Dibayar Konsumen</span><span id="paidOut"></span></div>
+<div class="dash"></div><div id="paymentOut"></div><div class="ln"><span></span><span class="b" id="cashOut"></span></div><div class="dash"></div>
+<div class="ln"><span>No. Plat</span><span id="plateOut"></span></div><div class="dash"></div>
+<div class="c">Catatan transaksi internal.</div><div class="c">SIMULASI — BUKAN BUKTI PEMBAYARAN</div>
+</div></div></section></main>
+<script>
+const ids=['station','address','stationNo','shift','trans','dt','pump','operator','fuel','liters','non','subsidy','sell','plate','payment'];const v=id=>document.getElementById(id).value;const put=(id,x)=>document.getElementById(id).textContent=x;const rp=n=>Math.round(n).toLocaleString('id-ID');
+function update(){let l=+v('liters'),n=+v('non'),s=+v('subsidy'),p=+v('sell');put('noOut',v('stationNo'));put('stationOut',v('station'));put('addressOut',v('address'));put('shiftOut',v('shift'));put('transOut',v('trans'));put('dateOut','Waktu: '+v('dt').replace('T',' '));put('pumpOut',v('pump'));put('operatorOut',v('operator'));put('fuelOut',v('fuel'));put('litersOut',l.toFixed(2)+' liter');put('nonOut',rp(n));put('subsidyOut',rp(s));put('sellOut',rp(p));put('grossOut',rp(n*l));put('aidOut',rp(s*l));put('paidOut',rp(p*l));put('paymentOut',v('payment'));put('cashOut',rp(p*l));put('plateOut',v('plate'))}
+ids.forEach(i=>document.getElementById(i).addEventListener('input',update));document.getElementById('dt').value=new Date(Date.now()-new Date().getTimezoneOffset()*60000).toISOString().slice(0,16);update();
+function save(){let d={};ids.forEach(i=>d[i]=v(i));localStorage.setItem('notaInternal58',JSON.stringify(d));alert('Data disimpan di browser perangkat ini.')}
+function load(){let d=JSON.parse(localStorage.getItem('notaInternal58')||'{}');ids.forEach(i=>{if(d[i]!=null)document.getElementById(i).value=d[i]});update();alert('Data lokal dimuat.')}
+</script></body></html>

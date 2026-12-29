@@ -1,0 +1,1 @@
+Nota BBM nonsubsidi internal/simulasi untuk layout thermal 58 mm. Nomor plat kendaraan dapat diedit melalui form. Bukan struk resmi Pertamina atau bukti pembayaran.
